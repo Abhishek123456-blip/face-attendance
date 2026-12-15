@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shubham Communication — Face Attendance</title>
 
-  <!-- Preconnect to CDNs & Apps Script for instant startup -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://storage.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://script.google.com" crossorigin />
@@ -13,11 +12,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
     :root {
-      --bg: #0c0e12;
-      --surface: #14171f;
-      --card: #181c26;
-      --border: rgba(255, 255, 255, 0.08);
-      --track: #252a36;
+      --bg: #0b0d12;
+      --surface: #131720;
+      --card: #171c26;
+      --border: rgba(255, 255, 255, 0.09);
+      --track: #252b38;
       --blue: #3b82f6;
       --cyan: #38bdf8;
       --red: #ef4444;
@@ -29,74 +28,112 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      background: radial-gradient(circle at 50% 35%, #151b28 0%, var(--bg) 68%);
+    html, body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 25%, #161d2c 0%, var(--bg) 70%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       overflow-x: hidden;
       user-select: none;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Compact, Responsive Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 32px;
+      padding: 14px 24px;
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(12, 14, 18, 0.72);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 13, 18, 0.82);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
       gap: 12px;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
     .live-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 10px var(--green);
+      flex-shrink: 0;
     }
     .brand {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .brand span { color: var(--text); }
 
-    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
     .ghost-btn {
       background: rgba(255, 255, 255, 0.05);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 15px;
-      border-radius: 9px;
-      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.18s ease;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
     .ghost-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
     }
-    .ghost-btn:disabled { opacity: 0.7; cursor: default; }
+    .ghost-btn:disabled { opacity: 0.72; cursor: default; }
     .ghost-btn.accent {
-      background: rgba(59, 130, 246, 0.14);
-      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.4);
       color: #93c5fd;
     }
-    .ghost-btn.accent:hover { background: rgba(59, 130, 246, 0.24); }
+    .ghost-btn.accent:hover { background: rgba(59, 130, 246, 0.26); }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .brand { font-size: 12px; }
+      .top-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .ghost-btn {
+        padding: 7px 6px;
+        font-size: 11.5px;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
 
     /* Main Stage */
     main {
@@ -104,27 +141,32 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 76px;
-      padding: 36px 24px 84px;
+      gap: 68px;
+      padding: 28px 24px 36px;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
     }
 
-    @media (max-width: 860px) {
-      main { flex-direction: column; gap: 32px; text-align: center; }
-      .telemetry { text-align: left; display: inline-block; }
+    @media (max-width: 820px) {
+      main {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 22px;
+        padding: 20px 16px 28px;
+        text-align: center;
+      }
     }
 
     /* Circular 3D Scanner */
     .scanner-wrap {
       position: relative;
-      width: 380px;
-      height: 380px;
+      width: clamp(230px, 62vw, 360px);
+      height: clamp(230px, 62vw, 360px);
       flex-shrink: 0;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.06) 0%, rgba(12, 14, 18, 0.9) 72%);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(59, 130, 246, 0.06);
-    }
-    @media (max-width: 460px) {
-      .scanner-wrap { width: 300px; height: 300px; }
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, rgba(11, 13, 18, 0.92) 72%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(59, 130, 246, 0.06);
     }
 
     svg.ring-svg {
@@ -149,17 +191,16 @@
     .brackets { position: absolute; inset: 20%; pointer-events: none; }
     .bracket {
       position: absolute;
-      width: 42px;
-      height: 42px;
+      width: 36px;
+      height: 36px;
       border-color: rgba(255, 255, 255, 0.85);
       border-style: solid;
       border-width: 0;
-      transition: border-color 0.25s ease;
     }
-    .b-tl { top: 0; left: 0; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 18px; }
-    .b-tr { top: 0; right: 0; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 18px; }
-    .b-bl { bottom: 0; left: 0; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 18px; }
-    .b-br { bottom: 0; right: 0; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 18px; }
+    .b-tl { top: 0; left: 0; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 16px; }
+    .b-tr { top: 0; right: 0; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 16px; }
+    .b-bl { bottom: 0; left: 0; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 16px; }
+    .b-br { bottom: 0; right: 0; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 16px; }
 
     #meshCanvas {
       position: absolute;
@@ -171,78 +212,91 @@
     #video, #procCanvas { display: none; }
 
     /* Status Panel */
-    .status-panel { width: 370px; max-width: 92vw; }
+    .status-panel {
+      width: 380px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 820px) {
+      .status-panel { align-items: center; }
+    }
+
     .arrow-icon {
-      font-size: 32px;
+      font-size: 28px;
       color: var(--blue);
-      margin-bottom: 8px;
-      height: 36px;
-      line-height: 36px;
-      font-weight: 400;
+      margin-bottom: 6px;
+      min-height: 30px;
+      line-height: 30px;
+      font-weight: 500;
     }
     .status-title {
-      font-size: 28px;
+      font-size: clamp(22px, 5.5vw, 28px);
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.25;
       color: var(--text);
       white-space: pre-line;
+      word-break: break-word;
     }
     .status-sub {
-      margin-top: 10px;
-      font-size: 14px;
+      margin-top: 8px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.55;
-      min-height: 42px;
+      line-height: 1.5;
+      min-height: 22px;
     }
 
     /* Live Shift Timer Card */
     .live-timer-box {
       display: none;
-      margin-top: 16px;
-      padding: 14px 16px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(16, 185, 129, 0.05));
       border: 1px solid rgba(34, 197, 94, 0.32);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-align: left;
     }
     .live-timer-box.show { display: block; }
-    .live-timer-label { font-size: 11px; color: #86efac; text-transform: uppercase; letter-spacing: 0.07em; }
-    .live-timer-val { font-size: 24px; font-weight: 700; color: #fff; margin-top: 4px; }
-    .live-timer-note { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: inherit; }
+    .live-timer-label { font-size: 10.5px; color: #86efac; text-transform: uppercase; letter-spacing: 0.07em; }
+    .live-timer-val { font-size: 22px; font-weight: 700; color: #fff; margin-top: 3px; }
+    .live-timer-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-family: inherit; }
 
     /* Telemetry Box */
     .telemetry {
-      margin-top: 20px;
-      padding: 12px 14px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 13px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.75;
+      line-height: 1.7;
       white-space: pre;
+      text-align: left;
+      overflow-x: auto;
     }
     .telemetry:empty { display: none; }
 
-    /* Bottom Action Button */
-    .bottom-bar {
-      position: fixed;
-      bottom: 24px;
-      right: 28px;
+    /* Non-Overlapping Action Bar inside Status Panel */
+    .action-row {
+      margin-top: 18px;
+      width: 100%;
       display: flex;
-      gap: 12px;
-      z-index: 20;
+      gap: 10px;
     }
     .primary-btn {
       background: var(--blue);
       color: #fff;
       border: none;
-      padding: 10px 22px;
+      padding: 11px 22px;
       border-radius: 9px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
       transition: all 0.16s ease;
@@ -252,45 +306,49 @@
     .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .danger-btn { background: var(--red); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.28); }
 
+    @media (max-width: 820px) {
+      .action-row .primary-btn { width: 100%; }
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 10, 0.8);
+      background: rgba(5, 7, 10, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 50;
       backdrop-filter: blur(8px);
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: 16px;
-      padding: 26px;
+      padding: 22px;
       width: 420px;
-      max-width: 96vw;
-      max-height: 92vh;
+      max-width: 100%;
+      max-height: 92dvh;
       overflow-y: auto;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
     }
     .modal.modal-enroll { width: 720px; }
     .modal.modal-wide { width: 800px; }
 
-    .modal h3 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
-    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+    .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
 
     /* 3D Enrollment Studio Grid */
     .enroll-studio {
       display: grid;
-      grid-template-columns: 270px 1fr;
-      gap: 26px;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
       align-items: center;
     }
     @media (max-width: 680px) {
-      .enroll-studio { grid-template-columns: 1fr; }
+      .enroll-studio { grid-template-columns: 1fr; gap: 16px; }
     }
     .enroll-visual {
       display: flex;
@@ -299,13 +357,9 @@
       background: #10131a;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 14px;
+      padding: 16px 12px;
     }
-    .enroll-ring-box {
-      position: relative;
-      width: 220px;
-      height: 220px;
-    }
+    .enroll-ring-box { position: relative; width: 200px; height: 200px; }
     .enroll-ring-box svg {
       position: absolute;
       inset: 0;
@@ -321,18 +375,14 @@
       border-radius: 50%;
     }
     .enroll-cue {
-      margin-top: 12px;
-      font-size: 13px;
+      margin-top: 10px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--cyan);
       text-align: center;
-      min-height: 20px;
+      min-height: 18px;
     }
-    .enroll-steps-pills {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .enroll-steps-pills { display: flex; gap: 6px; margin-top: 8px; }
     .step-pill {
       padding: 3px 9px;
       border-radius: 999px;
@@ -341,7 +391,6 @@
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
       border: 1px solid transparent;
-      transition: all 0.2s;
     }
     .step-pill.active {
       background: rgba(56, 189, 248, 0.16);
@@ -354,7 +403,7 @@
       border-color: rgba(34, 197, 94, 0.4);
     }
 
-    .field { margin-bottom: 13px; }
+    .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
     .field input, .field select {
       width: 100%;
@@ -365,7 +414,6 @@
       border-radius: 9px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.15s;
     }
     .field input:focus, .field select:focus { border-color: var(--blue); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
@@ -380,6 +428,7 @@
       margin: 12px 0;
       font-size: 13px;
       line-height: 1.85;
+      text-align: left;
     }
     .badge {
       display: inline-block;
@@ -392,38 +441,38 @@
     .badge-half { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
 
     /* Monthly Calendar */
-    .cal-controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .cal-controls .field { flex: 1; min-width: 160px; margin-bottom: 0; }
+    .cal-controls { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .cal-controls .field { flex: 1; min-width: 140px; margin-bottom: 0; }
     .cal-stats {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     @media (max-width: 560px) { .cal-stats { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
       background: #10131a;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 13px;
+      padding: 10px 12px;
     }
-    .stat-card .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-card .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .stat-card .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .stat-card .val { font-size: 19px; font-weight: 700; margin-top: 3px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .cal-dow {
       text-align: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--muted);
-      padding: 6px 0;
+      padding: 5px 0;
       text-transform: uppercase;
     }
     .cal-cell {
       background: #10131a;
       border: 1px solid #222733;
-      border-radius: 9px;
-      min-height: 74px;
-      padding: 7px;
+      border-radius: 8px;
+      min-height: 66px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -433,9 +482,9 @@
     .cal-cell.st-half { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
     .cal-cell.st-leave { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
     .cal-cell.st-work { border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.08); }
-    .cal-day-num { font-size: 12px; font-weight: 600; color: var(--text); }
-    .cal-day-tag { font-size: 10px; font-weight: 600; margin-top: 4px; }
-    .cal-day-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .cal-day-num { font-size: 11.5px; font-weight: 600; color: var(--text); }
+    .cal-day-tag { font-size: 9.5px; font-weight: 600; margin-top: 3px; }
+    .cal-day-time { font-size: 9px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -443,12 +492,12 @@
   <header>
     <div class="brand-wrap">
       <div class="live-dot"></div>
-      <div class="brand"><span id="companyName">SHUBHAM COMMUNICATION</span> &nbsp;·&nbsp; FACE ATTENDANCE</div>
+      <div class="brand"><span id="companyName">SHUBHAM COMMUNICATION</span> · FACE ATTENDANCE</div>
     </div>
     <div class="top-actions">
       <button class="ghost-btn" id="staffCountBtn" disabled>Syncing...</button>
-      <button class="ghost-btn" id="openCalBtn">Monthly Calendar</button>
-      <button class="ghost-btn accent" id="openEnrollBtn">+ Enroll 3D Face</button>
+      <button class="ghost-btn" id="openCalBtn">Calendar</button>
+      <button class="ghost-btn accent" id="openEnrollBtn">+ Enroll 3D</button>
     </div>
   </header>
 
@@ -477,18 +526,17 @@
         <div class="live-timer-note" id="liveTimerNote">8h 00m required for Full Day</div>
       </div>
       <div class="telemetry" id="telemetry"></div>
+      <div class="action-row">
+        <button class="primary-btn" id="actionBtn">Stop</button>
+      </div>
     </div>
   </main>
-
-  <div class="bottom-bar">
-    <button class="primary-btn" id="actionBtn">Stop</button>
-  </div>
 
   <!-- 3D Biometric Face Enrollment Modal -->
   <div class="modal-backdrop" id="enrollModal">
     <div class="modal modal-enroll">
       <h3>3D Biometric Face Enrollment</h3>
-      <p>Position your face inside the 3D scanner ring. We capture 3 angles (Center, Left, Right) for 90%+ verification accuracy.</p>
+      <p>Position your face inside the 3D scanner ring. We capture 3 angles (Center, Left, Right) for 90%+ accuracy.</p>
       <div class="enroll-studio">
         <div class="enroll-visual">
           <div class="enroll-ring-box">
@@ -581,8 +629,7 @@
   <script type="module">
     import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-    // Your Google Apps Script Web App (/exec) URL
-    const API_URL = "https://script.google.com/macros/s/AKfycby11ZwU6G5Aa63wssz8nFyE9O9OdGuFmCxcc4gYx5X8mSqB24qrQV4-ZaOZcoaHbV87/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxwttWzWWjaTquFDEkHEznrdXl9y13dI2BMcG124asJAHGiuTAImey0aXsvx1CdbM3F/exec";
     const CACHE_KEY = "sc_attendance_cache_v1";
 
     let MATCH_NEEDED = 0.90;
@@ -593,7 +640,6 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 180;
     const ENROLL_CIRCUMFERENCE = 2 * Math.PI * 102;
 
-    // DOM
     const video = document.getElementById('video');
     const meshCanvas = document.getElementById('meshCanvas');
     const meshCtx = meshCanvas.getContext('2d');
@@ -615,7 +661,6 @@
     const liveTimerVal = document.getElementById('liveTimerVal');
     const liveTimerNote = document.getElementById('liveTimerNote');
 
-    // State
     let faceLandmarker = null;
     let faceApiLoaded = false;
     let modelsPromise = null;
@@ -650,7 +695,7 @@
         const cached = JSON.parse(raw);
         if (cached.staff) {
           enrolledStaff = cached.staff;
-          staffCountBtn.textContent = `${enrolledStaff.length} Staff Enrolled`;
+          staffCountBtn.textContent = `${enrolledStaff.length} Staff`;
           populateCalendarEmployeeSelect();
         }
         if (cached.todayStatus) todayStatusMap = cached.todayStatus;
@@ -689,7 +734,7 @@
         if (data.config.textureThreshold) TEXTURE_NEEDED = Number(data.config.textureThreshold);
         if (data.config.fullDayHours) FULL_DAY_HOURS = Number(data.config.fullDayHours);
       }
-      staffCountBtn.textContent = `${enrolledStaff.length} Staff Enrolled`;
+      staffCountBtn.textContent = `${enrolledStaff.length} Staff`;
       populateCalendarEmployeeSelect();
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
@@ -805,35 +850,42 @@
       return Math.min(0.99, Math.max(0.10, 1 - Math.exp(-variance / 90)));
     }
 
+    // Aspect-ratio-corrected 3D Dotted Face Mesh (works cleanly on both portrait mobile & landscape desktop)
     const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109, 10];
 
-    function render3DFaceMesh(ctx, canvas, landmarks, color, scaleRadius = 195, showSweep = false) {
+    function render3DFaceMesh(ctx, canvas, landmarks, color, scaleRadius = 190, showSweep = false) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (!landmarks || !landmarks.length) return;
 
-      let minX = 1, maxX = 0, minY = 1, maxY = 0;
+      const vw = video.videoWidth || 640;
+      const vh = video.videoHeight || 480;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (const p of landmarks) {
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
+        const px = p.x * vw;
+        const py = p.y * vh;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
       }
+
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
-      const span = Math.max(maxX - minX, maxY - minY, 0.01);
+      const span = Math.max(maxX - minX, maxY - minY, 1);
       const scale = scaleRadius / span;
       const halfW = canvas.width / 2;
       const halfH = canvas.height / 2;
 
       ctx.save();
       ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.25;
+      ctx.globalAlpha = 0.28;
       ctx.lineWidth = 1;
       ctx.beginPath();
       FACE_OVAL.forEach((idx, k) => {
         const p = landmarks[idx];
-        const dx = (cx - p.x) * scale + halfW;
-        const dy = (p.y - cy) * scale + halfH;
+        const dx = (cx - p.x * vw) * scale + halfW;
+        const dy = (p.y * vh - cy) * scale + halfH;
         if (k === 0) ctx.moveTo(dx, dy);
         else ctx.lineTo(dx, dy);
       });
@@ -842,8 +894,8 @@
 
       for (let i = 0; i < landmarks.length; i++) {
         const p = landmarks[i];
-        const dx = (cx - p.x) * scale + halfW;
-        const dy = (p.y - cy) * scale + halfH;
+        const dx = (cx - p.x * vw) * scale + halfW;
+        const dy = (p.y * vh - cy) * scale + halfH;
         const depth = Math.max(0, Math.min(1, (-p.z + 0.06) / 0.12));
         const r = (scaleRadius > 150 ? 1.15 : 0.95) + depth * 0.85;
         ctx.globalAlpha = 0.45 + depth * 0.55;
@@ -866,7 +918,7 @@
       }
     }
 
-    // Fixed yaw direction: positive = turning LEFT, negative = turning RIGHT
+    // Positive = turning LEFT, Negative = turning RIGHT
     function getHeadYaw(landmarks) {
       const nose = landmarks[1];
       const leftCheek = landmarks[234];
@@ -938,7 +990,7 @@
       statusTitle.textContent = 'Not recognised';
       statusSub.innerHTML = `${reason}<br>${elapsedSec} s (camera start: ${camStartMs} ms)`;
       setRing(65, '#ef4444');
-      if (landmarks) render3DFaceMesh(meshCtx, meshCanvas, landmarks, '#ef4444', 195, false);
+      if (landmarks) render3DFaceMesh(meshCtx, meshCanvas, landmarks, '#ef4444', 190, false);
       actionBtn.textContent = 'Start again';
     }
 
@@ -981,7 +1033,7 @@
       }
 
       setRing(100, '#22c55e');
-      if (landmarks) render3DFaceMesh(meshCtx, meshCanvas, landmarks, '#22c55e', 195, false);
+      if (landmarks) render3DFaceMesh(meshCtx, meshCanvas, landmarks, '#22c55e', 190, false);
       arrowIcon.textContent = '✓';
       arrowIcon.style.color = '#22c55e';
 
@@ -989,7 +1041,7 @@
 
       if (existing && existing.state === 'COMPLETED') {
         statusTitle.textContent = `${matchedEmployee.name}`;
-        statusSub.innerHTML = `Attendance already completed today.<br>IN: ${existing.inTime} · OUT: ${existing.outTime} · <strong>${existing.dayStatus}</strong> (${existing.workDuration})`;
+        statusSub.innerHTML = `Attendance completed today.<br>IN: ${existing.inTime} · OUT: ${existing.outTime} · <strong>${existing.dayStatus}</strong> (${existing.workDuration})`;
         return;
       }
 
@@ -1141,7 +1193,7 @@
           return;
         }
 
-        render3DFaceMesh(meshCtx, meshCanvas, landmarks, meshColor, 195, false);
+        render3DFaceMesh(meshCtx, meshCanvas, landmarks, meshColor, 190, false);
         lastTextureScore = computeTextureScore(landmarks);
         updateTelemetry(lastMatchScore, lastTextureScore);
 
@@ -1161,7 +1213,7 @@
 
           if (now - holdStartMs >= HOLD_STILL_MS && !isComputingDescriptor) {
             if (enrolledStaff.length === 0) {
-              failSession('no staff enrolled yet — click "+ Enroll 3D Face"', landmarks);
+              failSession('no staff enrolled yet — click "+ Enroll 3D"', landmarks);
               return;
             }
             if (!matchedEmployee || lastMatchScore < MATCH_NEEDED) {
